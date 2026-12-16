@@ -20,7 +20,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Insets;
 import android.graphics.Paint;
@@ -1010,7 +1009,11 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 if (alpha < 1f) {
                     backgroundPaint.setAlpha((int) (wasAlpha * alpha));
                 }
-                canvas.drawRect(left + backgroundPaddingLeft, getMeasuredHeight() - navBarHeight + translation - currentPanTranslationY, containerView.getRight() - backgroundPaddingLeft, getMeasuredHeight() + translation, backgroundPaint);
+                float navTop = getMeasuredHeight() - navBarHeight + translation - currentPanTranslationY;
+                if (navBarHeight > 0 && backgroundPaint.getAlpha() == 255 && Math.abs(containerView.getY() + containerView.getHeight() - navTop) <= 1f) {
+                    navTop -= 1;
+                }
+                canvas.drawRect(left + backgroundPaddingLeft, navTop, containerView.getRight() - backgroundPaddingLeft, getMeasuredHeight() + translation, backgroundPaint);
                 backgroundPaint.setAlpha(wasAlpha);
 
                 if (overlayDrawNavBarColor != 0) {
@@ -2618,9 +2621,6 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
 //            AndroidUtilities.setLightNavigationBar(getWindow(), !useLightNavBar);
 //        }
         AndroidUtilities.setNavigationBarColor(this, overlayDrawNavBarColor);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && getWindow() != null) {
-            getWindow().setNavigationBarDividerColor(Color.TRANSPARENT);
-        }
         AndroidUtilities.setLightNavigationBar(this, AndroidUtilities.computePerceivedBrightness(overlayDrawNavBarColor) > .721);
     }
 
